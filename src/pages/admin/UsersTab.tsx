@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CLOUD, createUser, deleteUser, setUserPassword, updateUser, useCurrentUser, useDB, type NewUser } from '../../data/store'
 import type { Role, User } from '../../data/types'
-import { importTeachers, TEACHER_TEMPLATE, type ImportResult, type TeacherRow } from '../../lib/importers'
+import { importTeachers, MIN_PASSWORD, TEACHER_TEMPLATE, type ImportResult, type TeacherRow } from '../../lib/importers'
 import { buildXlsx, downloadBytes, readSpreadsheet, XLSX_TYPE } from '../../lib/xlsx'
 
 const ROLE_TEXT: Record<Role, string> = { admin: 'ผู้ดูแลระบบ', teacher: 'ครู', pending: 'ปิดใช้งาน / รออนุมัติ' }
@@ -67,7 +67,7 @@ function UserRow({ u, isMe }: { u: User; isMe: boolean }) {
   const exams = db.exams.filter((e) => e.ownerId === u.id).length
 
   const resetPassword = async () => {
-    const pw = prompt(`ตั้งรหัสผ่านใหม่ให้ ${u.name} (อย่างน้อย 6 ตัว)`, randomPassword())
+    const pw = prompt(`ตั้งรหัสผ่านใหม่ให้ ${u.name} (อย่างน้อย ${MIN_PASSWORD} ตัว)`, randomPassword())
     if (!pw) return
     const err = await setUserPassword(u.id, pw)
     setMsg(err ?? `ตั้งรหัสผ่านใหม่แล้ว: ${pw}`)
@@ -116,7 +116,7 @@ function AddUser() {
   const [f, setF] = useState<NewUser>({ username: '', password: randomPassword(), name: '', role: 'teacher' })
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
-  const valid = /^[a-z0-9._-]{3,40}$/.test(f.username.trim().toLowerCase()) && f.password.length >= 6 && f.name.trim() !== ''
+  const valid = /^[a-z0-9._-]{3,40}$/.test(f.username.trim().toLowerCase()) && f.password.length >= MIN_PASSWORD && f.name.trim() !== ''
 
   const submit = async () => {
     setBusy(true)

@@ -278,8 +278,8 @@ begin
   if position('@' in p_username) = 0 and lower(trim(p_username)) !~ '^[a-z0-9._-]{3,40}$' then
     raise exception 'ชื่อผู้ใช้ต้องเป็นตัวอักษรอังกฤษ ตัวเลข . _ - ยาว 3-40 ตัว' using errcode = '22023';
   end if;
-  if length(coalesce(p_password, '')) < 6 then
-    raise exception 'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร' using errcode = '22023';
+  if length(coalesce(p_password, '')) < 4 then
+    raise exception 'รหัสผ่านต้องยาวอย่างน้อย 4 ตัวอักษร' using errcode = '22023';
   end if;
   if exists (select 1 from auth.users where lower(email) = em) then
     raise exception 'ชื่อผู้ใช้ % มีอยู่แล้ว', p_username using errcode = '23505';
@@ -309,8 +309,8 @@ begin
   if not public.is_admin() then
     raise exception 'ต้องเป็นผู้ดูแลระบบ' using errcode = '42501';
   end if;
-  if length(coalesce(p_password, '')) < 6 then
-    raise exception 'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร' using errcode = '22023';
+  if length(coalesce(p_password, '')) < 4 then
+    raise exception 'รหัสผ่านต้องยาวอย่างน้อย 4 ตัวอักษร' using errcode = '22023';
   end if;
   update auth.users set encrypted_password = extensions.crypt(p_password, extensions.gen_salt('bf')), updated_at = now()
    where id = p_user;

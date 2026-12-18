@@ -75,7 +75,7 @@ function CloudLogin() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            minLength={6}
+            minLength={mode === 'signup' ? 6 : undefined}
             autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
           />
         </label>

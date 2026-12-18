@@ -14,6 +14,9 @@ export interface StudentRow {
   room: string
 }
 
+/** Passwords for admin-made accounts (Supabase's own 6-character rule only applies to self sign-up). */
+export const MIN_PASSWORD = 4
+
 export interface TeacherRow {
   username: string
   password: string
@@ -154,8 +157,8 @@ export function importTeachers(rows: string[][]): ImportResult<TeacherRow> {
       return
     }
     const password = get('password')
-    if (password.length < 6) {
-      errors.push(`แถว ${line}: รหัสผ่านของ ${username} ต้องยาวอย่างน้อย 6 ตัว`)
+    if (password.length < MIN_PASSWORD) {
+      errors.push(`แถว ${line}: รหัสผ่านของ ${username} ต้องยาวอย่างน้อย ${MIN_PASSWORD} ตัว`)
       return
     }
     seen.add(username)

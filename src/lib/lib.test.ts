@@ -140,10 +140,12 @@ describe('imports', () => {
       ['boss', 'admin12345', 'ผอ.', 'แอดมิน'],
       ['x y', 'kru12345', 'bad', ''],
       ['short', '123', 'bad', ''],
+      ['fivedigit', '12345', 'ครูรหัส 5 หลัก', ''],
     ])
     expect(res.rows).toEqual([
       { username: 'somchai', password: 'kru12345', name: 'นายสมชาย ใจดี', role: 'teacher' },
       { username: 'boss', password: 'admin12345', name: 'ผอ.', role: 'admin' },
+      { username: 'fivedigit', password: '12345', name: 'ครูรหัส 5 หลัก', role: 'teacher' },
     ])
     expect(res.errors).toHaveLength(2)
   })
