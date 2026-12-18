@@ -32,6 +32,22 @@
 
 ค่าเชื่อมต่ออยู่ในไฟล์ `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY` เป็น publishable key ที่เปิดเผยได้) ถ้าลบสองค่านี้ทิ้ง แอปจะกลับไปเป็นโหมดทดลองที่เก็บข้อมูลในเบราว์เซอร์
 
+## เข้าระบบจากเว็บ Django ของโรงเรียน (SSO)
+
+ครูที่ล็อกอินเว็บโรงเรียนอยู่แล้ว กดปุ่มแล้วเข้า ScanTest ในบัญชีตัวเองทันที ไม่ต้องล็อกอินซ้ำ
+
+1. สร้างรหัสลับ: `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`
+2. **Vercel** → โปรเจกต์ → Settings → Environment Variables เพิ่ม
+   - `SSO_SECRET` = รหัสลับจากข้อ 1
+   - `SUPABASE_SERVICE_ROLE_KEY` = Supabase → Project Settings → API Keys → **secret key** (เก็บเป็นความลับ อย่า commit)
+   - (ถ้าไม่ต้องการให้สร้างบัญชีครูอัตโนมัติ) `SSO_AUTO_CREATE` = `false`
+
+   จากนั้นกด Redeploy
+3. **Supabase:** รัน `supabase/schema.sql` ล่าสุด (เพิ่มตารางกันลิงก์ถูกใช้ซ้ำ)
+4. **Django:** คัดลอก `integrations/django/scantest_sso.py` ไปไว้ในโปรเจกต์ แล้วทำตามคำอธิบายบนหัวไฟล์ (ตั้ง `SCANTEST_SSO_SECRET` เป็นค่าเดียวกับข้อ 1, เพิ่ม url และปุ่ม)
+
+ครูจับคู่กันด้วย username ของ Django = ชื่อผู้ใช้ใน ScanTest ถ้ายังไม่มีบัญชี ระบบสร้างบัญชีครูให้ตอนเข้าครั้งแรก ลิงก์หมดอายุใน 2 นาทีและใช้ได้ครั้งเดียว
+
 ## เริ่มใช้งาน (สำหรับนักพัฒนา)
 
 ```bash

@@ -338,6 +338,14 @@ grant execute on function public.admin_create_user(text, text, text, public.app_
 grant execute on function public.admin_set_password(uuid, text) to authenticated;
 grant execute on function public.admin_delete_user(uuid) to authenticated;
 
+-- Sign-in links from the school's Django site: each link's nonce is stored once so a
+-- link can't be reused. Only the server (service role) touches this table.
+create table if not exists public.sso_used_tokens (
+  nonce text primary key,
+  used_at timestamptz not null default now()
+);
+alter table public.sso_used_tokens enable row level security; -- no policies: closed to browsers
+
 -- ---------------------------------------------------------------------------
 -- Row Level Security
 -- Helper calls are wrapped in (select ...) so Postgres evaluates them once per
